@@ -5,13 +5,16 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 interface IUserState{
     user:IUser | null;
     loading:boolean;
-    admin:IAdmin|null
+    admin:IAdmin|null;
+    partner:IUser | null;
+
 };
 
 const initialState : IUserState={
     user:null,
     loading:true,
-    admin:null
+    admin:null,
+    partner:null,
 };
 
 
@@ -26,10 +29,14 @@ const userSlice = createSlice({
             state.loading = action.payload
         },
         logoutUser:(state)=>{
-            state.user = null
+            state.user = null,
+            state.partner = null
         },
         setAdmin:(state,action:PayloadAction<IAdmin|null>)=>{
             state.admin = action.payload
+        },
+        setPartner:(state,action:PayloadAction<IUser|null>)=>{
+            state.partner = action.payload
         }
     }
 });
@@ -38,7 +45,8 @@ export const {
     setUser,
     setLoading,
     logoutUser,
-    setAdmin
+    setAdmin,
+    setPartner
 } = userSlice.actions;
 
 export default userSlice.reducer;
