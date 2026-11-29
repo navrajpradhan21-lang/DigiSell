@@ -49,7 +49,7 @@ export interface IUser{
 
   name:string;
 
-  email:String;
+  email:string;
 
   role:"partner"|"admin";
   
