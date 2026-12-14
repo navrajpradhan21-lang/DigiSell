@@ -192,7 +192,7 @@ const ProfilePanel = ({
 
               {/* Linkedin */}
               <div className="space-y-1.5">
-                <Label htmlFor="linkedin">Linkdin</Label>
+                <Label htmlFor="linkedin">Linkedin</Label>
                 <div className="relative">
                   <FaLinkedin className="absolute top-1/2 h-4 w-4 left-3 -translate-y-1/2 text-slate-400" />
                   <Input id="linkedin" className="pl-9" value={form.partnerProfile?.socialLinks?.linkedin ?? ""}
@@ -292,10 +292,6 @@ const ProfilePanel = ({
               {saving ? "Saving..":"Save & Continue"}
             </Button>
           </div>
-
-
-
-
 
         </CardContent>
 

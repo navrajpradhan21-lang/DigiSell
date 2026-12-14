@@ -6,6 +6,7 @@ import proxy from 'express-http-proxy';
 import cors from "cors"
 import { isAuth } from './middleware/isAuth.js';
 import { getCurrentUser } from './controllers/userController.js';
+import { proxyWithHeader } from './config/proxyWithHeader.js';
 
 dotenv.config();
 
@@ -30,9 +31,9 @@ app.get('/',(req,res)=>{
 })
 
 app.use("/api/auth",proxy(process.env.AUTH_SERVICE_URL as string))
+app.use("/api/product",isAuth,proxyWithHeader(process.env.PRODUCT_SERVICE_URL as string))
 
 
 app.listen(PORT,()=>{
-  
     console.log(`GateWay started at ${PORT}`)
 })

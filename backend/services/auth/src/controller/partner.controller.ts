@@ -57,8 +57,11 @@ export const getPartner = async (req: Request, res: Response) => {
             partner
         })
 
-    } catch (error) {
-
+    } catch (error:any) {
+        return res.status(500).json({
+            success:false,
+            message:error.message
+        })
     }
 }
 
@@ -97,15 +100,15 @@ export const updatePartner = async(req:Request,res:Response)=>{
             })
         }
 
-        const{name,newpartnerProfile,newpaymentDetails} = req.body;
+        const { name, newPartnerProfile, paymentDetails } = req.body;
 
         if(name !== undefined){
             partner.name = name.trim()
         }
-        if(newpartnerProfile){
+        if(newPartnerProfile){
             const currentProfile = partner.partnerProfile;
             const currentSlug = partner?.partnerProfile?.slug?.trim() || "";
-            const newSlug = newpartnerProfile?.slug?.trim().toLowerCase();
+            const newSlug = newPartnerProfile?.slug?.trim().toLowerCase();
             
             if(currentSlug){
                 // User already has a slug.
@@ -147,27 +150,27 @@ export const updatePartner = async(req:Request,res:Response)=>{
             partner.partnerProfile = {
             slug: currentSlug || newSlug || "",
 
-            bio: newpartnerProfile?.bio?.trim() ?? currentProfile.bio ?? "",
+            bio: newPartnerProfile?.bio?.trim() ?? currentProfile.bio ?? "",
 
-            website:newpartnerProfile.website?.trim()?? currentProfile.website ?? "",
+            website:newPartnerProfile.website?.trim()?? currentProfile.website ?? "",
 
             socialLinks:{
-                youtube:newpartnerProfile.socialLinks?.youtube.trim() ?? currentProfile.socialLinks?.youtube ?? "",
-                instagram:newpartnerProfile.socialLinks?.instagram.trim() ?? currentProfile.socialLinks?.youtube ?? "",
-                linkedin: newpartnerProfile.socialLinks?.linkedin.trim() ?? currentProfile.socialLinks?.linkedin ?? "",
-                github: newpartnerProfile.socialLinks?.linkedin.trim() ?? currentProfile.socialLinks?.github ?? ""
+                youtube:newPartnerProfile.socialLinks?.youtube?.trim() ?? currentProfile.socialLinks?.youtube ?? "",
+                instagram:newPartnerProfile.socialLinks?.instagram?.trim() ?? currentProfile.socialLinks?.instagram ?? "",
+                linkedin: newPartnerProfile.socialLinks?.linkedin?.trim() ?? currentProfile.socialLinks?.linkedin ?? "",
+                github: newPartnerProfile.socialLinks?.github?.trim() ?? currentProfile.socialLinks?.github ?? ""
             }
             }
 
-            if(newpaymentDetails){
+            if(paymentDetails){
                 const currentPayment = partner.paymentDetails;
 
                 partner.paymentDetails = {
-                    method : newpaymentDetails.method ?? currentPayment.method ?? "upi",
-                    upiId : newpaymentDetails.upiId?? currentPayment.upiId ?? "",
-                    accountHolderName: newpaymentDetails.accountHolderName ?? currentPayment.accountHolderName ?? "",
-                    accountNumber: newpaymentDetails.accountHolderName ?? currentPayment.accountHolderName ?? "",
-                    ifscCode: newpaymentDetails.accountHolderName ?? currentPayment.ifscCode ?? "",
+                    method : paymentDetails.method ?? currentPayment.method ?? "upi",
+                    upiId : paymentDetails.upiId ?? currentPayment.upiId ?? "",
+                    accountHolderName: paymentDetails.accountHolderName ?? currentPayment.accountHolderName ?? "",
+                    accountNumber: paymentDetails.accountNumber ?? currentPayment.accountNumber ?? "",
+                    ifscCode: paymentDetails.ifscCode ?? currentPayment.ifscCode ?? "",
                 }
             }     
         }
@@ -190,15 +193,12 @@ export const updatePartner = async(req:Request,res:Response)=>{
 
         const updatedPartner = partner.toObject();
 
-        // updating the session stored in redis
-        await redis.set(`session:${partner._id}`,
-            JSON.stringify(updatedPartner)
-        )
+        await redis.set(`partner:${userId}`, JSON.stringify(updatedPartner), "EX", 7 * 24 * 60 * 60)
 
         return res.status(200).json({
             success:true,
             message:"Partner profile updated successfully",
-            partner:updatePartner
+            partner: updatedPartner
         })
 
     }catch(error:any){
